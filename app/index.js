@@ -1,48 +1,72 @@
 import { router } from 'expo-router';
-import { FlatList, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import CategoryCard from '../src/components/CategoryCard';
-
-const CATEGORIES = [
-  { id: '1', title: 'Alphabets', icon: 'text', color: '#FF9AA2' },
-  { id: '2', title: 'Animals', icon: 'paw', color: '#FFB7B2' },
-  { id: '3', title: 'Numbers', icon: 'calculator', color: '#E2F0CB' },
-  { id: '4', title: 'Colors', icon: 'color-palette', color: '#B5EAD7' },
-];
+import { fetchCategories } from '../src/services/api';
 
 export default function CategoryScreen() {
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadCategories = async () => {
+      setLoading(true);
+      const data = await fetchCategories();
+      setCategories(data);
+      setLoading(false);
+    };
+
+    loadCategories();
+  }, []);
+
   const handleCategoryPress = (category) => {
-    if (category.title === 'Alphabets') {
-      router.push('/alphabets');
-    } else if (category.title === 'Animals') {
-      router.push('/animals');
-    } else {
-      alert(`${category.title} module coming soon!`);
-    }
+    // Pass the category ID and Name through router params to the universal grid screen
+    router.push({
+      pathname: `/category/${category.id}`,
+      params: { name: category.name }
+    });
   };
 
-  const renderItem = ({ item }) => (
-    <CategoryCard
-      title={item.title}
-      iconName={item.icon}
-      color={item.color}
-      onPress={() => handleCategoryPress(item)}
+  const renderItem = ({ item }) => {
+
+    console.log("color",item.bg_color);
+    
+    return(
+    <CategoryCard 
+      // The API returns 'name' and 'bg_color', map them down to our component props
+      icon={item.icon}
+      title={item.name} 
+      color={item.bg_color} 
+      onPress={() => handleCategoryPress(item)} 
     />
-  );
+  )};
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>FirstLearn 🌱</Text>
-        <Text style={styles.subtitle}>What shall we learn today?</Text>
+        <Text style={styles.title}>FirstLearn</Text>
+        <Text style={styles.subtitle}>What should we learn today?</Text>
       </View>
-      <FlatList
-        data={CATEGORIES}
-        keyExtractor={(item) => item.id}
-        renderItem={renderItem}
-        numColumns={2}
-        contentContainerStyle={styles.listContainer}
-        showsVerticalScrollIndicator={false}
-      />
+      
+      {loading ? (
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color="#333" />
+        </View>
+      ) : categories.length === 0 ? (
+        <View style={styles.centerContainer}>
+          <Text style={styles.emptyText}>No categories found or API is unreachable.</Text>
+          <Text style={styles.hintText}>Make sure to set your Directus URL in src/services/api.js</Text>
+        </View>
+      ) : (
+        <FlatList
+          data={categories}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={renderItem}
+          numColumns={2}
+          contentContainerStyle={styles.listContainer}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -53,10 +77,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FAFAFA',
   },
   header: {
-    paddingHorizontal: 20,
+    padding: 20,
     paddingTop: 40,
-    paddingBottom: 20,
-    alignItems: 'center',
   },
   title: {
     fontSize: 32,
@@ -69,7 +91,26 @@ const styles = StyleSheet.create({
     color: '#666',
     fontWeight: '500',
   },
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  emptyText: {
+    fontSize: 16,
+    color: '#333',
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 10,
+  },
+  hintText: {
+    fontSize: 14,
+    color: '#888',
+    textAlign: 'center',
+  },
   listContainer: {
     padding: 10,
+    paddingBottom: 40,
   },
 });

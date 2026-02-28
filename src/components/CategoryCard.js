@@ -6,6 +6,7 @@ import { Animated, Pressable, StyleSheet, Text } from 'react-native';
 
 export default function CategoryCard({ title, iconName, color, onPress }) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
+  
 
   const handlePressIn = () => {
     Animated.spring(scaleAnim, {

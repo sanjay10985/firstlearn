@@ -4,8 +4,7 @@ export default function Layout() {
   return (
     <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
       <Stack.Screen name="index" />
-      <Stack.Screen name="alphabets" />
-      <Stack.Screen name="animals" />
+      <Stack.Screen name="category/[id]" />
     </Stack>
   );
 }
